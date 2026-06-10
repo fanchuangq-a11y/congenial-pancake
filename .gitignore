@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg
+
+# Virtual envs
+venv/
+.venv/
+env/
+
+# Distribution / packaging
+build/
+dist/
+*.tar.gz
+!lms-deploy.tar.gz  # legacy
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Docker
+docker-compose.override.yml
+.env
+.env.local
+*.log
+
+# Runtime data
+data/
+bot.log
+bot-state.json
+storage.json
+reports/
+*.sqlite
+*.sqlite3
+
+# Validation artifacts (kept in repo, but uncomment to ignore outputs)
+# examples/validation/validation_results.json
+# examples/validation/validation_scored.json
+
+# Test / coverage
+.tox/
+coverage.xml

@@ -1,0 +1,469 @@
+[
+  {
+    "case_id": "R1",
+    "scenario": "Redis 密码错 (环境变量 REDIS_PASSWORD 不匹配)",
+    "expected_fault_class": "redis_auth",
+    "expected_keywords": [
+      "redis",
+      "auth",
+      "noauth"
+    ],
+    "summary": "容器 app-redis-auth-fail Redis 认证/连接失败",
+    "root_cause": "Redis 拒绝连接 (NOAUTH 认证未通过 / 服务未启动)。",
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": "redis",
+    "fix_steps": [
+      "检查环境变量 REDIS_PASSWORD / REDIS_URL 是否正确",
+      "docker exec -it <redis-container> redis-cli ping",
+      "客户端是否传了 AUTH 密码, 注意 URL 编码 (:密码@host)"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=1",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=['non_zero_exit']",
+      "Redis 连接 + 日志含 AUTH/noauth 报错"
+    ],
+    "report_id": "diag_812fc4f35a18"
+  },
+  {
+    "case_id": "R2",
+    "scenario": "Redis 主机名 DNS 解析失败 (容器网络不同, 用了拼错的 hostname)",
+    "expected_fault_class": "dns_resolution",
+    "expected_keywords": [
+      "dns",
+      "name resolution",
+      "try again",
+      "eai_again"
+    ],
+    "summary": "容器 app-dns-fail DNS 解析失败",
+    "root_cause": "容器内 DNS 解析失败, 目标 hostname 不存在或网络 DNS 不通。",
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": "dns",
+    "fix_steps": [
+      "docker exec <container> cat /etc/resolv.conf",
+      "docker exec <container> nslookup <target>",
+      "确认 target hostname 拼写正确",
+      "确认同 docker network (用 service name 而非 IP)"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=1",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=['non_zero_exit']",
+      "日志含 DNS 错误 (EAI_AGAIN / Try again / name or service not known)"
+    ],
+    "report_id": "diag_0d6d698520f6"
+  },
+  {
+    "case_id": "R3",
+    "scenario": "Postgres 端口号写错 (连到了 5433 而非 5432, 服务没启, connection refused)",
+    "expected_fault_class": "connection_refused",
+    "expected_keywords": [
+      "connection refused",
+      "连接被拒绝",
+      "5433"
+    ],
+    "summary": "容器 app-pg-port-fail 连接被拒绝 (端口 5433)",
+    "root_cause": "客户端尝试连接端口 5433 被拒绝, 通常是目标服务未启动/端口错。",
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": "postgres",
+    "fix_steps": [
+      "docker ps 确认目标服务容器在跑",
+      "docker exec <target> netstat -tln 看端口 5433 是否监听",
+      "确认客户端用的是 5433 端口 (环境变量中 port 字段)",
+      "目标服务监听 0.0.0.0 而不是 127.0.0.1"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=1",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=['non_zero_exit']",
+      "日志含 'Connection refused' on :5433",
+      "env 含 postgres 变量, 推测目标服务为 postgres"
+    ],
+    "report_id": "diag_9803c3b0422a"
+  },
+  {
+    "case_id": "R4",
+    "scenario": "Postgres 密码错 (环境变量 POSTGRES_PASSWORD 跟 server 端不匹配)",
+    "expected_fault_class": "postgres_auth",
+    "expected_keywords": [
+      "postgres",
+      "password",
+      "authentication failed"
+    ],
+    "summary": "容器 app-pg-auth-fail Postgres 认证失败",
+    "root_cause": "Postgres 拒绝了客户端的 user/password。",
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": "postgres",
+    "fix_steps": [
+      "检查环境变量 POSTGRES_PASSWORD / POSTGRES_USER",
+      "docker exec -it <container> psql -U postgres 验证",
+      "首次启动后改密码要清 -volume"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=1",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=['non_zero_exit']",
+      "Postgres 连接 + 日志含 'password authentication failed'"
+    ],
+    "report_id": "diag_550f9c3730ff"
+  },
+  {
+    "case_id": "R5",
+    "scenario": "配置文件挂错路径 (容器要 /etc/app/config.json, 但 volume 挂到了 /etc/config.json)",
+    "expected_fault_class": "missing_file",
+    "expected_keywords": [
+      "no such file",
+      "config.json"
+    ],
+    "summary": "容器 app-config-missing 找不到文件: /etc/app/config.json",
+    "root_cause": "进程尝试打开 '/etc/app/config.json' 但文件不存在, 常见于配置/密钥/SQL 文件未挂载或路径错。",
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": null,
+    "fix_steps": [
+      "docker exec <container> ls -la /etc/app",
+      "宿主机确认文件存在: ls -la <host-path>",
+      "compose 检查 volumes 路径是否正确",
+      "configmap/secret 是否已创建并挂载"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=1",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=['non_zero_exit']",
+      "日志含 'No such file': /etc/app/config.json"
+    ],
+    "report_id": "diag_2e453b4adebf"
+  },
+  {
+    "case_id": "R6",
+    "scenario": "Sqlite 数据库文件路径不可写 (volume mount 只读或不存在)",
+    "expected_fault_class": "missing_file",
+    "expected_keywords": [
+      "unable to open database",
+      "database file",
+      "no such file",
+      "数据库",
+      "app.sqlite"
+    ],
+    "summary": "容器 app-db-unwritable 数据库文件无法打开: /data/app.sqlite",
+    "root_cause": "进程尝试打开 '/data/app.sqlite' 失败, 路径不存在/无写权限/磁盘满, 或 SQLite 持有锁。",
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": "database",
+    "fix_steps": [
+      "docker exec <container> ls -la /data",
+      "docker exec <container> touch /data/app.sqlite 测写权限",
+      "宿主机: chmod 777 <bind-path> 或 chown 容器用户",
+      "df -h 查宿主机磁盘空间"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=1",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=['non_zero_exit']",
+      "日志含数据库错误: /data/app.sqlite",
+      "挂载点匹配: appdata -> /data"
+    ],
+    "report_id": "diag_a0f8fc6675b4"
+  },
+  {
+    "case_id": "R7",
+    "scenario": "Nginx 端口 80 被宿主机已有进程占用 (docker run -p 80:80 失败)",
+    "expected_fault_class": "port_conflict",
+    "expected_keywords": [
+      "address in use",
+      "port",
+      "bind"
+    ],
+    "summary": "容器 nginx-port-conflict 端口冲突",
+    "root_cause": "进程尝试绑定端口, 但该端口已被其他进程或容器占用。",
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": null,
+    "fix_steps": [
+      "ss -tlnp | grep <port> 查宿主机占用方",
+      "docker ps 查其他容器是否占用同端口",
+      "修改 compose ports 映射到空闲端口",
+      "或停掉冲突进程/容器"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=1",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=['non_zero_exit']",
+      "日志含 'Address in use' / 'port is already allocated'"
+    ],
+    "report_id": "diag_7b5c03acf0b2"
+  },
+  {
+    "case_id": "R8",
+    "scenario": "Python 数据分析脚本 OOM (加载大 DataFrame 内存爆, 退出码 137)",
+    "expected_fault_class": "oom",
+    "expected_keywords": [
+      "oom",
+      "memory",
+      "killed"
+    ],
+    "summary": "容器 ml-trainer 被 OOM Killed",
+    "root_cause": "容器内存使用超过 cgroup 限制, 内核 OOM killer 终止进程。 (限制: 1024 MB)",
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": "python",
+    "fix_steps": [
+      "提高 memory 限制: --memory=1g (当前 0 表示无限制, 考虑加显式限制)",
+      "docker inspect 看 MemoryStats.max_usage 找峰值",
+      "检查应用是否存在内存泄漏 (heap dump / pprof)",
+      "如 Java 应用, 设置 -Xmx 不超过容器限制的 75%"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=137",
+      "oom_killed=True",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=['oom_killed', 'non_zero_exit']",
+      "State.OOMKilled=true"
+    ],
+    "report_id": "diag_f6d3c0002d33"
+  },
+  {
+    "case_id": "R9",
+    "scenario": "Node 应用 exec('npm', [...]) 但镜像没装 npm",
+    "expected_fault_class": "command_not_found",
+    "expected_keywords": [
+      "command not found",
+      "npm",
+      "enoent"
+    ],
+    "summary": "容器 app-npm-missing 退出码 127 (命令未找到)",
+    "root_cause": "entrypoint 指定的命令在镜像内不存在。",
+    "confidence": "MEDIUM",
+    "risk_level": "MEDIUM",
+    "related_service": null,
+    "fix_steps": [
+      "docker run -it --entrypoint /bin/sh <image> 进入镜像",
+      "which <cmd> 确认命令是否存在",
+      "检查 Dockerfile 依赖安装步骤是否完整",
+      "如果用自定义 entrypoint, 确认 PATH 含目标目录"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=127",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=['non_zero_exit']",
+      "ExitCode=127"
+    ],
+    "report_id": "diag_645acfa921be"
+  },
+  {
+    "case_id": "R10",
+    "scenario": "App 启动后 healthcheck 端点持续返回 500 (业务 bug, 服务起得来但健康检查 fail)",
+    "expected_fault_class": "healthcheck_failed",
+    "expected_keywords": [
+      "health",
+      "unhealthy",
+      "healthcheck"
+    ],
+    "summary": "容器 app-unhealthy 健康检查失败",
+    "root_cause": "healthcheck 命令返回非 0, 服务进程可能未监听 0.0.0.0 或未启动完成。",
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": null,
+    "fix_steps": [
+      "手动执行 healthcheck 命令: docker exec <container> <health-cmd>",
+      "确认服务监听 0.0.0.0 而不是 127.0.0.1",
+      "在 compose 中加大 healthcheck.start_period 给启动时间",
+      "curl 进入容器打 healthcheck 端点验证"
+    ],
+    "evidence": [
+      "container_status=running",
+      "exit_code=0",
+      "oom_killed=False",
+      "health_status=unhealthy",
+      "restart_count=0",
+      "detected_fault_classes=['unhealthy']",
+      "health_log exit=1: HTTP 500 - DB connection failed (postgres:5432)",
+      "health_log exit=1: HTTP 500 - DB connection failed (postgres:5432)",
+      "health_log exit=1: HTTP 500 - DB connection failed (postgres:5432)"
+    ],
+    "report_id": "diag_dec67f14ea3f"
+  },
+  {
+    "case_id": "R11",
+    "scenario": "App 启动时崩, restart policy=always 导致 30s 内重启 5 次",
+    "expected_fault_class": "restart_loop",
+    "expected_keywords": [
+      "restart",
+      "loop",
+      "restarting"
+    ],
+    "summary": "容器 app-restart-loop 反复重启 (5 次)",
+    "root_cause": "容器启动后立即崩溃, 触发 restart 策略。 exit 1 通常是启动命令错或配置缺失。",
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": null,
+    "fix_steps": [
+      "docker logs <container> 看崩溃前的最后输出",
+      "临时关 restart 策略: docker update --restart=no <container>",
+      "手动前台启动: docker run -it --entrypoint /bin/sh <image>",
+      "在容器内执行原始 entrypoint 命令复现"
+    ],
+    "evidence": [
+      "container_status=restarting",
+      "exit_code=1",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=5",
+      "detected_fault_classes=['restart_loop']",
+      "restart_count=5 >= 3"
+    ],
+    "report_id": "diag_e839c1c92f9c"
+  },
+  {
+    "case_id": "R12",
+    "scenario": "Docker bind mount /opt/appdata 宿主机是 root:root 700 权限, 容器 USER=1000 读不到",
+    "expected_fault_class": "permission_denied",
+    "expected_keywords": [
+      "permission denied",
+      "mount",
+      "denied"
+    ],
+    "summary": "容器 app-perm-denied 权限拒绝",
+    "root_cause": "进程无权限访问某资源 (文件/socket/端口)。",
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": null,
+    "fix_steps": [
+      "docker exec -it <container> id 看当前用户",
+      "宿主机: chmod 777 <bind-path> 或 chown 容器用户",
+      "调整 Dockerfile USER 指令",
+      "如挂载 /var/run/docker.sock 注意安全风险"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=1",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=['non_zero_exit']",
+      "日志含 'Permission denied'"
+    ],
+    "report_id": "diag_3f85293f7739"
+  },
+  {
+    "case_id": "R13",
+    "scenario": "Postgres 启动时指定的 DB 名 (POSTGRES_DB) 在 server 上不存在",
+    "expected_fault_class": "postgres_other",
+    "expected_keywords": [
+      "postgres",
+      "database",
+      "does not exist"
+    ],
+    "summary": "容器 app-pg-db-missing Postgres 认证失败",
+    "root_cause": "Postgres 拒绝了客户端的 user/password。",
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": "postgres",
+    "fix_steps": [
+      "检查环境变量 POSTGRES_PASSWORD / POSTGRES_USER",
+      "docker exec -it <container> psql -U postgres 验证",
+      "首次启动后改密码要清 -volume"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=1",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=['non_zero_exit']",
+      "Postgres 连接 + 日志含 'password authentication failed'"
+    ],
+    "report_id": "diag_96a672f1deec"
+  },
+  {
+    "case_id": "R14",
+    "scenario": "App 启动 ok 但有告警: Redis 偶尔 connection refused (cache miss fallback to db, 业务无影响)",
+    "expected_fault_class": "no_fault_or_redis_degraded",
+    "expected_keywords": [
+      "redis",
+      "cache",
+      "miss",
+      "degraded",
+      "降级"
+    ],
+    "summary": "容器 app-redis-degraded Redis 认证/连接失败",
+    "root_cause": "Redis 拒绝连接 (NOAUTH 认证未通过 / 服务未启动)。",
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": "redis",
+    "fix_steps": [
+      "检查环境变量 REDIS_PASSWORD / REDIS_URL 是否正确",
+      "docker exec -it <redis-container> redis-cli ping",
+      "客户端是否传了 AUTH 密码, 注意 URL 编码 (:密码@host)"
+    ],
+    "evidence": [
+      "container_status=running",
+      "exit_code=0",
+      "oom_killed=False",
+      "health_status=healthy",
+      "restart_count=0",
+      "detected_fault_classes=[]",
+      "Redis 连接 + 日志含 AUTH/noauth 报错"
+    ],
+    "report_id": "diag_bca29eb54262"
+  },
+  {
+    "case_id": "R15",
+    "scenario": "Cron 容器秒退 exit 0, 但 job 实际没跑 (entrypoint 是 echo 而不是 cron)",
+    "expected_fault_class": "exited_clean_or_wrong_cmd",
+    "expected_keywords": [
+      "exit 0",
+      "正常退出",
+      "一次性"
+    ],
+    "summary": "容器 cron-job-empty 已正常退出 (exit 0)",
+    "root_cause": "容器执行完毕正常退出, 非故障。",
+    "confidence": "HIGH",
+    "risk_level": "LOW",
+    "related_service": null,
+    "fix_steps": [
+      "检查应用是否设计为一次性任务",
+      "如需常驻, 确认 CMD 是前台进程不是 sh -c"
+    ],
+    "evidence": [
+      "container_status=exited",
+      "exit_code=0",
+      "oom_killed=False",
+      "health_status=None",
+      "restart_count=0",
+      "detected_fault_classes=[]",
+      "ExitCode=0, status=exited"
+    ],
+    "report_id": "diag_946924f67976"
+  }
+]

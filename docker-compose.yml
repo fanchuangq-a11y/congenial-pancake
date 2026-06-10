@@ -1,0 +1,45 @@
+services:
+  master:
+    build:
+      context: ./master
+      dockerfile: Dockerfile
+    image: ai-runtime-doctor-master:0.1.0
+    container_name: ai-runtime-doctor-master
+    restart: unless-stopped
+    ports:
+      - "8088:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4o-mini}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - aidoctor-net
+
+  worker:
+    build:
+      context: ./worker
+      dockerfile: Dockerfile
+    image: ai-runtime-doctor-worker:0.1.0
+    container_name: ai-runtime-doctor-worker
+    restart: unless-stopped
+    depends_on:
+      master:
+        condition: service_healthy
+    environment:
+      - MASTER_URL=http://master:8000
+      - WORKER_ID=${WORKER_ID:-host-worker-1}
+      - SCAN_INTERVAL=${SCAN_INTERVAL:-30}
+    volumes:
+      # 让 worker 能扫宿主 docker daemon 下的容器
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - aidoctor-net
+
+networks:
+  aidoctor-net:
+    driver: bridge

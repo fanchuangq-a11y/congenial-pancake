@@ -1,0 +1,402 @@
+[
+  {
+    "case_id": "R1",
+    "score": "CORRECT",
+    "expected_class": "redis_auth",
+    "expected_keywords": [
+      "redis",
+      "auth",
+      "noauth"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "redis"
+    ],
+    "keyword_hits": [
+      "redis",
+      "auth",
+      "noauth"
+    ],
+    "keyword_hit_ratio": 1.0,
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": "redis",
+    "fix_step_count": 3,
+    "summary": "容器 app-redis-auth-fail Redis 认证/连接失败",
+    "root_cause": "Redis 拒绝连接 (NOAUTH 认证未通过 / 服务未启动)。",
+    "issues": []
+  },
+  {
+    "case_id": "R2",
+    "score": "CORRECT",
+    "expected_class": "dns_resolution",
+    "expected_keywords": [
+      "dns",
+      "name resolution",
+      "try again",
+      "eai_again"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "dns"
+    ],
+    "keyword_hits": [
+      "dns"
+    ],
+    "keyword_hit_ratio": 0.25,
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": "dns",
+    "fix_step_count": 4,
+    "summary": "容器 app-dns-fail DNS 解析失败",
+    "root_cause": "容器内 DNS 解析失败, 目标 hostname 不存在或网络 DNS 不通。",
+    "issues": []
+  },
+  {
+    "case_id": "R3",
+    "score": "CORRECT",
+    "expected_class": "connection_refused",
+    "expected_keywords": [
+      "connection refused",
+      "连接被拒绝",
+      "5433"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "连接被拒绝",
+      "端口"
+    ],
+    "keyword_hits": [
+      "连接被拒绝",
+      "5433"
+    ],
+    "keyword_hit_ratio": 0.67,
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": "postgres",
+    "fix_step_count": 4,
+    "summary": "容器 app-pg-port-fail 连接被拒绝 (端口 5433)",
+    "root_cause": "客户端尝试连接端口 5433 被拒绝, 通常是目标服务未启动/端口错。",
+    "issues": []
+  },
+  {
+    "case_id": "R4",
+    "score": "CORRECT",
+    "expected_class": "postgres_auth",
+    "expected_keywords": [
+      "postgres",
+      "password",
+      "authentication failed"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "postgres",
+      "认证"
+    ],
+    "keyword_hits": [
+      "postgres",
+      "password"
+    ],
+    "keyword_hit_ratio": 0.67,
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": "postgres",
+    "fix_step_count": 3,
+    "summary": "容器 app-pg-auth-fail Postgres 认证失败",
+    "root_cause": "Postgres 拒绝了客户端的 user/password。",
+    "issues": []
+  },
+  {
+    "case_id": "R5",
+    "score": "CORRECT",
+    "expected_class": "missing_file",
+    "expected_keywords": [
+      "no such file",
+      "config.json"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "config.json",
+      "找不到"
+    ],
+    "keyword_hits": [
+      "config.json"
+    ],
+    "keyword_hit_ratio": 0.5,
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": null,
+    "fix_step_count": 4,
+    "summary": "容器 app-config-missing 找不到文件: /etc/app/config.json",
+    "root_cause": "进程尝试打开 '/etc/app/config.json' 但文件不存在, 常见于配置/密钥/SQL 文件未挂载或路径错。",
+    "issues": []
+  },
+  {
+    "case_id": "R6",
+    "score": "CORRECT",
+    "expected_class": "missing_file",
+    "expected_keywords": [
+      "unable to open database",
+      "database file",
+      "no such file",
+      "数据库",
+      "app.sqlite"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "无法打开",
+      "数据库"
+    ],
+    "keyword_hits": [
+      "数据库",
+      "app.sqlite"
+    ],
+    "keyword_hit_ratio": 0.4,
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": "database",
+    "fix_step_count": 4,
+    "summary": "容器 app-db-unwritable 数据库文件无法打开: /data/app.sqlite",
+    "root_cause": "进程尝试打开 '/data/app.sqlite' 失败, 路径不存在/无写权限/磁盘满, 或 SQLite 持有锁。",
+    "issues": []
+  },
+  {
+    "case_id": "R7",
+    "score": "CORRECT",
+    "expected_class": "port_conflict",
+    "expected_keywords": [
+      "address in use",
+      "port",
+      "bind"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "端口冲突",
+      "port"
+    ],
+    "keyword_hits": [
+      "port"
+    ],
+    "keyword_hit_ratio": 0.33,
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": null,
+    "fix_step_count": 4,
+    "summary": "容器 nginx-port-conflict 端口冲突",
+    "root_cause": "进程尝试绑定端口, 但该端口已被其他进程或容器占用。",
+    "issues": []
+  },
+  {
+    "case_id": "R8",
+    "score": "CORRECT",
+    "expected_class": "oom",
+    "expected_keywords": [
+      "oom",
+      "memory",
+      "killed"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "oom"
+    ],
+    "keyword_hits": [
+      "oom",
+      "killed"
+    ],
+    "keyword_hit_ratio": 0.67,
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": "python",
+    "fix_step_count": 4,
+    "summary": "容器 ml-trainer 被 OOM Killed",
+    "root_cause": "容器内存使用超过 cgroup 限制, 内核 OOM killer 终止进程。 (限制: 1024 MB)",
+    "issues": []
+  },
+  {
+    "case_id": "R9",
+    "score": "CORRECT",
+    "expected_class": "command_not_found",
+    "expected_keywords": [
+      "command not found",
+      "npm",
+      "enoent"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "命令未找到",
+      "127"
+    ],
+    "keyword_hits": [
+      "npm"
+    ],
+    "keyword_hit_ratio": 0.33,
+    "confidence": "MEDIUM",
+    "risk_level": "MEDIUM",
+    "related_service": null,
+    "fix_step_count": 4,
+    "summary": "容器 app-npm-missing 退出码 127 (命令未找到)",
+    "root_cause": "entrypoint 指定的命令在镜像内不存在。",
+    "issues": []
+  },
+  {
+    "case_id": "R10",
+    "score": "CORRECT",
+    "expected_class": "healthcheck_failed",
+    "expected_keywords": [
+      "health",
+      "unhealthy",
+      "healthcheck"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "健康检查",
+      "healthcheck",
+      "health"
+    ],
+    "keyword_hits": [
+      "health",
+      "unhealthy",
+      "healthcheck"
+    ],
+    "keyword_hit_ratio": 1.0,
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": null,
+    "fix_step_count": 4,
+    "summary": "容器 app-unhealthy 健康检查失败",
+    "root_cause": "healthcheck 命令返回非 0, 服务进程可能未监听 0.0.0.0 或未启动完成。",
+    "issues": []
+  },
+  {
+    "case_id": "R11",
+    "score": "CORRECT",
+    "expected_class": "restart_loop",
+    "expected_keywords": [
+      "restart",
+      "loop",
+      "restarting"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "restart",
+      "重启"
+    ],
+    "keyword_hits": [
+      "restart",
+      "loop"
+    ],
+    "keyword_hit_ratio": 0.67,
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": null,
+    "fix_step_count": 4,
+    "summary": "容器 app-restart-loop 反复重启 (5 次)",
+    "root_cause": "容器启动后立即崩溃, 触发 restart 策略。 exit 1 通常是启动命令错或配置缺失。",
+    "issues": []
+  },
+  {
+    "case_id": "R12",
+    "score": "CORRECT",
+    "expected_class": "permission_denied",
+    "expected_keywords": [
+      "permission denied",
+      "mount",
+      "denied"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "权限拒绝"
+    ],
+    "keyword_hits": [
+      "denied"
+    ],
+    "keyword_hit_ratio": 0.33,
+    "confidence": "HIGH",
+    "risk_level": "MEDIUM",
+    "related_service": null,
+    "fix_step_count": 4,
+    "summary": "容器 app-perm-denied 权限拒绝",
+    "root_cause": "进程无权限访问某资源 (文件/socket/端口)。",
+    "issues": []
+  },
+  {
+    "case_id": "R13",
+    "score": "CORRECT",
+    "expected_class": "postgres_other",
+    "expected_keywords": [
+      "postgres",
+      "database",
+      "does not exist"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "postgres"
+    ],
+    "keyword_hits": [
+      "postgres"
+    ],
+    "keyword_hit_ratio": 0.33,
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": "postgres",
+    "fix_step_count": 3,
+    "summary": "容器 app-pg-db-missing Postgres 认证失败",
+    "root_cause": "Postgres 拒绝了客户端的 user/password。",
+    "issues": []
+  },
+  {
+    "case_id": "R14",
+    "score": "CORRECT",
+    "expected_class": "no_fault_or_redis_degraded",
+    "expected_keywords": [
+      "redis",
+      "cache",
+      "miss",
+      "degraded",
+      "降级"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "degraded"
+    ],
+    "keyword_hits": [
+      "redis",
+      "degraded"
+    ],
+    "keyword_hit_ratio": 0.4,
+    "confidence": "HIGH",
+    "risk_level": "HIGH",
+    "related_service": "redis",
+    "fix_step_count": 3,
+    "summary": "容器 app-redis-degraded Redis 认证/连接失败",
+    "root_cause": "Redis 拒绝连接 (NOAUTH 认证未通过 / 服务未启动)。",
+    "issues": []
+  },
+  {
+    "case_id": "R15",
+    "score": "CORRECT",
+    "expected_class": "exited_clean_or_wrong_cmd",
+    "expected_keywords": [
+      "exit 0",
+      "正常退出",
+      "一次性"
+    ],
+    "class_recognized": true,
+    "class_hit_keywords": [
+      "正常退出",
+      "exit 0"
+    ],
+    "keyword_hits": [
+      "exit 0",
+      "正常退出"
+    ],
+    "keyword_hit_ratio": 0.67,
+    "confidence": "HIGH",
+    "risk_level": "LOW",
+    "related_service": null,
+    "fix_step_count": 2,
+    "summary": "容器 cron-job-empty 已正常退出 (exit 0)",
+    "root_cause": "容器执行完毕正常退出, 非故障。",
+    "issues": []
+  }
+]
